@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Voci dal Cosmo 2026 - Prof. Delfino REGA</title>
+    <style>
+        :root { --gold: #f39c12; --bg: #05070a; --card: #12141d; --oracle: #9b59b6; --accent: #27ae60; }
+        
+        body { 
+            font-family: 'Garamond', serif; background: var(--bg); color: #e0e0e0; 
+            margin: 0; padding: 0; overflow-x: hidden; text-align: center;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        /* Header e Firma Autore */
+        .header { padding: 40px 15px 20px 15px; }
+        .author { color: #fff; font-weight: bold; font-size: 1.3em; display: block; letter-spacing: 1px; }
+        h1 { font-size: 1.8em; color: var(--gold); text-transform: uppercase; margin: 10px 0; letter-spacing: 3px; }
+        .auguri { font-style: italic; color: var(--gold); font-size: 0.95em; line-height: 1.4; padding: 0 20px; }
+
+        /* Scena 3D e Giostra */
+        .scene {
+            width: 100%; height: 450px; perspective: 1200px;
+            display: flex; justify-content: center; align-items: center;
+            margin-top: -20px;
+        }
+        .carousel {
+            width: 100px; height: 140px; position: absolute;
+            transform-style: preserve-3d;
+            animation: rotateAxis 60s infinite linear;
+        }
+        @keyframes rotateAxis {
+            from { transform: rotateY(0deg); }
+            to { transform: rotateY(360deg); }
+        }
+
+        /* Singola Carta Zodiacale */
+        .card {
+            position: absolute; width: 100px; height: 140px;
+            background: var(--card); border: 1.5px solid var(--gold);
+            border-radius: 20px; display: flex; flex-direction: column;
+            justify-content: center; align-items: center;
+            backface-visibility: visible; cursor: pointer;
+            box-shadow: 0 0 20px rgba(243, 156, 18, 0.15);
+        }
+        .card span { font-size: 2.8em; margin-bottom: 5px; filter: drop-shadow(0 0 5px rgba(255,255,255,0.3)); }
+        .card strong { font-size: 0.85em; color: #fff; letter-spacing: 1px; }
+
+        /* Overlay Mobile Touch */
+        .overlay { 
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+            background: rgba(0,0,0,0.97); display: none; z-index: 1000; overflow-y: auto;
+            backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+        }
+        .detail-content { 
+            padding: 40px 25px; max-width: 600px; margin: auto; text-align: left;
+        }
+        .btn-close { 
+            background: var(--gold); border: none; padding: 15px; 
+            border-radius: 30px; font-weight: bold; width: 100%; 
+            margin-bottom: 25px; color: #000; font-size: 1em;
+            box-shadow: 0 4px 15px rgba(243, 156, 18, 0.4);
+        }
+        
+        /* Box Informazioni */
+        .todo-box { background: rgba(39, 174, 96, 0.1); border-left: 5px solid var(--accent); padding: 18px; margin: 20px 0; border-radius: 0 15px 15px 0; }
+        .todo-title { color: var(--accent); font-weight: bold; display: block; margin-bottom: 10px; text-transform: uppercase; font-size: 0.85em; }
+        
+        .oracle-box { border-left: 5px solid var(--oracle); padding: 18px; background: rgba(155, 89, 182, 0.1); margin: 20px 0; border-radius: 0 15px 15px 0; }
+        .napoli-proverb { display: block; margin-top: 12px; color: var(--gold); font-weight: bold; font-size: 1.1em; }
+
+        .data-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 25px; }
+        .data-item { background: #1a1d26; padding: 15px; border-radius: 12px; border: 1px solid #333; text-align: center; }
+        .label { color: var(--gold); display: block; font-size: 0.75em; text-transform: uppercase; margin-bottom: 5px; opacity: 0.8; }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <span class="author">Prof. Delfino REGA</span>
+    <h1>Voci dal Cosmo 2026</h1>
+    <p class="auguri">"Che il 2026 vi porti la luce del sapere e la gioia del cuore. Auguri di un anno radioso!"</p>
+</div>
+
+<div class="scene">
+    <div class="carousel" id="carousel"></div>
+</div>
+
+<div class="overlay" id="overlay">
+    <div class="detail-content">
+        <button class="btn-close" onclick="closeBox()">CHIUDI PREVISIONE</button>
+        
+        <h2 id="d-name" style="color: var(--gold); margin: 0; font-size: 2.5em;"></h2>
+        <p id="d-motto" style="font-style: italic; color: #aaa; margin: 5px 0 25px 0; font-size: 1.1em;"></p>
+        
+        <div id="d-previsione" style="line-height: 1.7; font-size: 1.15em; text-align: justify; margin-bottom: 25px;"></div>
+
+        <div class="todo-box">
+            <span class="todo-title">📌 3 Cose da fare nel 2026:</span>
+            <ul id="d-todo" style="margin: 0; padding-left: 20px; line-height: 1.8; font-size: 1.05em;"></ul>
+        </div>
+
+        <div class="oracle-box">
+            <span style="color: var(--oracle); font-weight: bold; font-size: 0.85em; text-transform: uppercase;">✨ L'Oracolo del Professore</span>
+            <p id="d-oracle" style="margin: 10px 0 0 0; font-style: italic; font-size: 1.1em;"></p>
+            <span id="d-proverb" class="napoli-proverb"></span>
+        </div>
+
+        <div class="data-grid">
+            <div class="data-item"><span class="label">Meta 2026</span><strong id="d-travel"></strong></div>
+            <div class="data-item"><span class="label">Pietra</span><strong id="d-pietra"></strong></div>
+            <div class="data-item"><span class="label">Musica</span><strong id="d-musica"></strong></div>
+            <div class="data-item"><span class="label">Affinità</span><strong id="d-love"></strong></div>
+        </div>
+    </div>
+</div>
+
+<audio id="player"></audio>
+
+<script>
+const segni = [
+    { n: "Ariete", i: "♈", m: "Il Risveglio del Fuoco", p: "Il 2026 segna il passaggio dall'attesa all'azione pura. Con Marte in trigono, la vostra leadership raggiungerà vette mai viste.", travel: "Islanda (Vulcani)", todo: ["Inizia un nuovo sport", "Elimina i pesi morti", "Prendi il comando al lavoro"], oracle: "Non aver paura di bruciare i ponti vecchi.", proverb: "'A pacienza è forte, ma 'a furtuna è cchiù forte.", love: "Leone", pietra: "Rubino", musica: "Rock", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" },
+    { n: "Toro", i: "♉", m: "L'Età dell'Oro", p: "Urano si stabilizza regalandovi una lucidità finanziaria senza precedenti. È l'anno degli investimenti immobiliari e della stabilità di coppia.", travel: "Toscana (Borghi)", todo: ["Pianifica un investimento", "Cucina per chi ami", "Dedicati alla terra"], oracle: "La lentezza è la tua forza, non correre.", proverb: "Dicette 'o pappece vicino 'a noce: damme tiempo...", love: "Vergine", pietra: "Smeraldo", musica: "Jazz", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3" },
+    { n: "Gemelli", i: "♊", m: "Connessioni Divine", p: "Protagonisti nel digitale e nell'editoria. La vostra mente intercetta le tendenze prima di tutti. Saturno chiede però focus su un solo obiettivo.", travel: "Tokyo (Futuro)", todo: ["Scrivi i tuoi pensieri", "Impara una lingua", "Disconnettiti dai social"], oracle: "Ascolta il silenzio tra le parole.", proverb: "'A gallina fa l'uovo e a 'o gallo n'e 'mperteca.", love: "Acquario", pietra: "Agata", musica: "Synth", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3" },
+    { n: "Cancro", i: "♋", m: "Rinascita Emozionale", p: "Vi libererete di pesi familiari storici. L'intuizione sarà una bussola infallibile. La casa diventa un tempio di guarigione.", travel: "Amalfi (Mare)", todo: ["Rinnova la tua stanza", "Perdona un vecchio torto", "Fai meditazione in acqua"], oracle: "Lascia che il passato scorra come acqua.", proverb: "Acqua passata nun macina cchiù mulino.", love: "Pesci", pietra: "Luna", musica: "Piano", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3" },
+    { n: "Leone", i: "♌", m: "Il Trionfo del Sole", p: "Il 2026 vi restituisce il prestigio meritato. Sarete chiamati a guidare team importanti. In amore, volete tutto o niente.", travel: "Versailles (Regge)", todo: ["Organizza un gran gala", "Chiedi una promozione", "Cura la tua immagine"], oracle: "Un vero re non ha bisogno di gridare.", proverb: "Fatte bbuono e tirate 'a coppa.", love: "Ariete", pietra: "Diamante", musica: "Opera", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-5.mp3" },
+    { n: "Vergine", i: "♍", m: "La Maestria dell'Essenziale", p: "Anno della semplificazione radicale. Raggiungerete un'efficienza incredibile. In amore, cercate sostanza e verità.", travel: "Stoccolma (Design)", todo: ["Pratica il minimalismo", "Fai un check-up salute", "Organizza i tuoi archivi"], oracle: "L'ordine fuori nasce dal silenzio dentro.", proverb: "Faje bene e scordatene, faje male e penzace.", love: "Toro", pietra: "Zaffiro", musica: "Classica", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-6.mp3" },
+    { n: "Bilancia", i: "♎", m: "Armonia Universale", p: "Venere vi sorride tutto l'anno. È l'anno dei matrimoni e delle unioni felici. La diplomazia risolverà conflitti impossibili.", travel: "Parigi (Arte)", todo: ["Iscriviti a danza", "Cambia il tuo look", "Medita sulla pace"], oracle: "L'equilibrio è grazia nelle tempeste.", proverb: "Ogne scarpa addenta 'o pere suoio.", love: "Leone", pietra: "Quarzo", musica: "Pop", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-7.mp3" },
+    { n: "Scorpione", i: "♏", m: "Alchimia del Potere", p: "Sarete i maghi della trasformazione. Grandi entrate di denaro da fonti inaspettate. Mostrate al mondo la vostra magnetica verità.", travel: "Egitto (Piramidi)", todo: ["Studia l'ignoto", "Fai un investimento", "Cambia una tua abitudine"], oracle: "Il veleno può essere medicina.", proverb: "'O peggio passo è chello d' 'o susuto.", love: "Cancro", pietra: "Ossidiana", musica: "Dark", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-8.mp3" },
+    { n: "Sagittario", i: "♐", m: "L'Evoluzione del Viaggiatore", p: "Orizzonti che si allargano. Contatti esteri cambieranno la vostra carriera. Troverete qualcuno capace di correre con voi.", travel: "Patagonia (Natura)", todo: ["Viaggia in solitaria", "Scrivi le tue memorie", "Osserva le stelle"], oracle: "La magia accade mentre cammini.", proverb: "Chi vò va e chi nun vò manna.", love: "Gemelli", pietra: "Turchese", musica: "World", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-9.mp3" },
+    { n: "Capricorno", i: "♑", m: "L'Architetto del Destino", p: "Momento di godersi il panorama. Autorità indiscussa. Un evento lieto in famiglia scalderà il vostro cuore solitario.", travel: "Dolomiti (Vette)", todo: ["Raggiungi una vetta", "Chiama i tuoi genitori", "Costruisci qualcosa"], oracle: "Le radici profonde non temono il gelo.", proverb: "'A gallina fa l'uovo e o' vuzzo s'abbrucia.", love: "Vergine", pietra: "Onice", musica: "Cello", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-10.mp3" },
+    { n: "Acquario", i: "♒", m: "La Rivoluzione del Sé", p: "Plutone vi trasforma. Rottura definitiva con il passato. Successi tecnologici. L'amicizia sarà la base di un amore unico.", travel: "Berlino (Futuro)", todo: ["Crea un'app o un sito", "Fai volontariato", "Cambia stile di vita"], oracle: "Non cercare cerchi, sei una stella.", proverb: "Meglio sulo ca mal'accumpagnato.", love: "Sagittario", pietra: "Ametista", musica: "Electro", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-11.mp3" },
+    { n: "Pesci", i: "♓", m: "Il Canto dell'Oceano", p: "Creatività magica. Sogni che diventano progetti concreti. In amore vivrete un romanticismo d'altri tempi. Siete luce pura.", travel: "Venezia (Canali)", todo: ["Suona uno strumento", "Inizia a nuotare", "Adotta un animale"], oracle: "Nuota con la corrente divina.", proverb: "'O mare è faticoso, ma regala tesore.", love: "Scorpione", pietra: "Acquamarina", musica: "Arpa", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-12.mp3" }
+];
+
+const carousel = document.getElementById('carousel');
+const overlay = document.getElementById('overlay');
+const player = document.getElementById('player');
+
+segni.forEach((s, idx) => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    const angle = idx * (360 / segni.length);
+    card.style.transform = `rotateY(${angle}deg) translateZ(280px)`;
+    card.innerHTML = `<span>${s.i}</span><strong>${s.n}</strong>`;
+    card.onclick = () => openBox(s);
+    carousel.appendChild(card);
+});
+
+function openBox(s) {
+    document.getElementById('d-name').innerText = s.i + " " + s.n;
+    document.getElementById('d-motto').innerText = s.m;
+    document.getElementById('d-previsione').innerText = s.p;
+    document.getElementById('d-oracle').innerText = s.oracle;
+    document.getElementById('d-proverb').innerText = s.proverb;
+    document.getElementById('d-pietra').innerText = s.pietra;
+    document.getElementById('d-musica').innerText = s.musica;
+    document.getElementById('d-love').innerText = s.love;
+    document.getElementById('d-travel').innerText = s.travel;
+    
+    const todoList = document.getElementById('d-todo');
+    todoList.innerHTML = "";
+    s.todo.forEach(t => {
+        const li = document.createElement('li');
+        li.innerText = t;
+        todoList.appendChild(li);
+    });
+
+    player.src = s.audio;
+    player.play().catch(e => console.log("Audio atteso dall'utente"));
+    overlay.style.display = 'block';
+    document.body.style.overflow = 'hidden';
+}
+
+function closeBox() {
+    player.pause();
+    overlay.style.display = 'none';
+    document.body.style.overflow = 'auto';
+}
+</script>
+
+</body>
+</html>
